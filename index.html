@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>Sporting FC V4</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+body{
+  margin:0;
+  background:#06152b;
+  color:white;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+}
+
+#top{
+  height:55px;
+  background:#0b2b55;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+  font-weight:bold;
+}
+
+#game{
+  position:relative;
+  width:100vw;
+  height:calc(100vh - 55px);
+  overflow:hidden;
+  background:#16833d;
+}
+
+#field{
+  position:absolute;
+  left:3%;
+  top:5%;
+  width:94%;
+  height:88%;
+  border:3px solid white;
+  border-radius:4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #16833d 0px,
+      #16833d 55px,
+      #1a8b42 55px,
+      #1a8b42 110px
+    );
+}
+
+.line{
+  position:absolute;
+  background:white;
+}
+
+.midline{
+  width:3px;
+  height:100%;
+  left:50%;
+  top:0;
+}
+
+.circle{
+  position:absolute;
+  width:120px;
+  height:120px;
+  border:3px solid white;
+  border-radius:50%;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+
+.box{
+  position:absolute;
+  width:15%;
+  height:45%;
+  top:27.5%;
+  border:3px solid white;
+}
+
+.box.left{
+  left:-3px;
+  border-left:0;
+}
+
+.box.right{
+  right:-3px;
+  border-right:0;
+}
+
+.goal{
+  position:absolute;
+  width:25px;
+  height:22%;
+  top:39%;
+  border:4px solid white;
+}
+
+.goal.left{
+  left:-25px;
+  border-right:0;
+}
+
+.goal.right{
+  right:-25px;
+  border-left:0;
+}
+
+.player{
+  position:absolute;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:bold;
+  z-index:10;
+  transform:translate(-50%,-50%);
+  box-shadow:0 2px 5px #0008;
+}
+
+.blue{
+  background:#075bd8;
+  border:2px solid white;
+}
+
+.red{
+  background:#d52222;
+  border:2px solid white;
+}
+
+#ball{
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:white;
+  border-radius:50%;
+  z-index:12;
+  transform:translate(-50%,-50%);
+  box-shadow:0 1px 4px #000;
+}
+
+#joystick{
+  position:absolute;
+  width:125px;
+  height:125px;
+  left:20px;
+  bottom:25px;
+  background:#ffffff35;
+  border:2px solid #ffffff80;
+  border-radius:50%;
+  z-index:30;
+}
+
+#stick{
+  position:absolute;
+  width:55px;
+  height:55px;
+  left:35px;
+  top:35px;
+  background:#ffffffaa;
+  border:2px solid white;
+  border-radius:50%;
+}
+
+.actions{
+  position:absolute;
+  right:18px;
+  bottom:25px;
+  z-index:30;
+  display:flex;
+  gap:10px;
+}
+
+.action{
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  border:2px solid white;
+  color:white;
+  font-weight:bold;
+  background:#082d62dd;
+}
+
+#pass{
+  background:#087b45dd;
+}
+
+#shoot{
+  background:#b21d1ddd;
+}
+
+#message{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:40;
+  background:#06152bcc;
+  padding:8px 14px;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+#startScreen{
+  position:absolute;
+  inset:0;
+  z-index:100;
+  background:#06152b;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:25px;
+  text-align:center;
+}
+
+#startScreen h1{
+  font-size:34px;
+}
+
+.mainBtn{
+  width:260px;
+  padding:16px;
+  margin:8px;
+  border:0;
+  border-radius:12px;
+  font-size:18px;
+  font-weight:bold;
+}
+
+#playBtn{
+  background:white;
+  color:#082653;
+}
+
+#simBtn{
+  background:#315d91;
+  color:white;
+}
+
+#result{
+  position:absolute;
+  inset:0;
+  z-index:90;
+  background:#06152bf2;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+#result h2{
+  font-size:38px;
+}
+
+#result button{
+  padding:15px 35px;
+  border:0;
+  border-radius:12px;
+  font-size:18px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+  <span>🦁 SPORTING FC</span>
+  <span id="score">0 - 0</span>
+  <span id="time">00:00</span>
+</div>
+
+<div id="game">
+
+  <div id="field">
+
+    <div class="line midline"></div>
+    <div class="circle"></div>
+
+    <div class="box left"></div>
+    <div class="box right"></div>
+
+    <div class="goal left"></div>
+    <div class="goal right"></div>
+
+    <!-- SPORTING FC -->
+    <div id="p1" class="player blue">1</div>
+    <div id="p2" class="player blue">2</div>
+    <div id="p3" class="player blue">3</div>
+    <div id="p4" class="player blue">4</div>
+    <div id="p5" class="player blue">5</div>
+    <div id="p6" class="player blue">6</div>
+    <div id="p7" class="player blue">7</div>
+    <div id="p8" class="player blue">8</div>
+    <div id="p9" class="player blue">9</div>
+
+    <!-- AVVERSARI -->
+    <div id="e1" class="player red">1</div>
+    <div id="e2" class="player red">2</div>
+    <div id="e3" class="player red">3</div>
+    <div id="e4" class="player red">4</div>
+    <div id="e5" class="player red">5</div>
+    <div id="e6" class="player red">6</div>
+    <div id="e7" class="player red">7</div>
+    <div id="e8" class="player red">8</div>
+    <div id="e9" class="player red">9</div>
+
+    <div id="ball"></div>
+
+  </div>
+
+  <div id="message">Muovi il giocatore con il joystick</div>
+
+  <div id="joystick">
+    <div id="stick"></div>
+  </div>
+
+  <div class="actions">
+    <button class="action" id="pass">PASS</button>
+    <button class="action" id="shoot">TIRO</button>
+  </div>
+
+  <div id="startScreen">
+    <div>🦁</div>
+    <h1>SPORTING FC</h1>
+    <p>Partita V4</p>
+
+    <button class="mainBtn" id="playBtn">
+      🎮 GIOCA PARTITA
+    </button>
+
+    <button class="mainBtn" id="simBtn">
+      ⏩ SIMULA PARTITA
+    </button>
+  </div>
+
+  <div id="result">
+    <h2 id="resultTitle">FINE PARTITA</h2>
+    <h3 id="finalScore">0 - 0</h3>
+    <button onclick="location.reload()">🔄 Nuova partita</button>
+  </div>
+
+</div>
+
+<script>
+
+/* =========================
+   CONFIGURAZIONE
+========================= */
+
+const field = document.getElementById("field");
+const ball = document.getElementById("ball");
+
+const player = document.getElementById("p9");
+
+let px = 72;
+let py = 50;
+
+let bx = 72;
+let by = 50;
+
+let playing = false;
+
+let homeGoals = 0;
+let awayGoals = 0;
+
+let seconds = 0;
+
+let joystickActive = false;
+let joyX = 0;
+let joyY = 0;
+
+let lastTime = 0;
+
+
+/* =========================
+   POSIZIONI INIZIALI
+========================= */
+
+const bluePositions = {
+ p1:[8,50],
+ p2:[20,25],
+ p3:[20,75],
+ p4:[35,20],
+ p5:[35,50],
+ p6:[35,80],
+ p7:[55,25],
+ p8:[55,75],
+ p9:[72,50]
+};
+
+const redPositions = {
+ e1:[92,50],
+ e2:[80,25],
+ e3:[80,75],
+ e4:[65,20],
+ e5:[65,50],
+ e6:[65,80],
+ e7:[45,25],
+ e8:[45,75],
+ e9:[30,50]
+};
+
+
+/* =========================
+   POSIZIONA GIOCATORI
+========================= */
+
+function placePlayers(){
+
+ for(let id in bluePositions){
+   let p=document.getElementById(id);
+   p.style.left=bluePositions[id][0]+"%";
+   p.style.top=bluePositions[id][1]+"%";
+ }
+
+ for(let id in redPositions){
+   let p=document.getElementById(id);
+   p.style.left=redPositions[id][0]+"%";
+   p.style.top=redPositions[id][1]+"%";
+ }
+
+ player.style.left=px+"%";
+ player.style.top=py+"%";
+
+ ball.style.left=bx+"%";
+ ball.style.top=by+"%";
+}
+
+placePlayers();
+
+
+/* =========================
+   INIZIO PARTITA
+========================= */
+
+document.getElementById("playBtn").onclick=function(){
+
+ document.getElementById("startScreen").style.display="none";
+
+ playing=true;
+
+ lastTime=performance.now();
+
+ requestAnimationFrame(gameLoop);
+
+};
+
+document.getElementById("simBtn").onclick=function(){
+
+ let r=Math.random();
+
+ if(r<0.45){
+   homeGoals=Math.floor(Math.random()*4)+1;
+   awayGoals=Math.floor(Math.random()*2);
+ }
+ else if(r<0.75){
+   homeGoals=Math.floor(Math.random()*3);
+   awayGoals=homeGoals;
+ }
+ else{
+   homeGoals=Math.floor(Math.random()*2);
+   awayGoals=Math.floor(Math.random()*4)+1;
+ }
+
+ document.getElementById("score").textContent=
+   homeGoals+" - "+awayGoals;
+
+ endGame();
+
+};
+
+
+/* =========================
+   JOYSTICK
+========================= */
+
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+function joystickMove(clientX,clientY){
+
+ const r=joystick.getBoundingClientRect();
+
+ let x=clientX-r.left-62.5;
+ let y=clientY-r.top-62.5;
+
+ const max=45;
+
+ const dist=Math.sqrt(x*x+y*y);
+
+ if(dist>max){
+   x=x/dist*max;
+   y=y/dist*max;
+ }
+
+ stick.style.left=(x+35)+"px";
+ stick.style.top=(y+35)+"px";
+
+ joyX=x/max;
+ joyY=y/max;
+}
+
+function joystickReset(){
+
+ joystickActive=false;
+
+ stick.style.left="35px";
+ stick.style.top="35px";
+
+ joyX=0;
+ joyY=0;
+}
+
+joystick.addEventListener("touchstart",e=>{
+ joystickActive=true;
+ joystickMove(
+   e.touches[0].clientX,
+   e.touches[0].clientY
+ );
+});
+
+joystick.addEventListener("touchmove",e=>{
+ if(!joystickActive)return;
+
+ joystickMove(
+   e.touches[0].clientX,
+   e.touches[0].clientY
+ );
+
+ e.preventDefault();
+},{passive:false});
+
+joystick.addEventListener("touchend",joystickReset);
+
+
+/* =========================
+   MOVIMENTO
+========================= */
+
+function movePlayer(dt){
+
+ if(!playing)return;
+
+ const speed=0.018;
+
+ px+=joyX*speed*dt;
+ py+=joyY*speed*dt;
+
+ px=Math.max(3,Math.min(97,px));
+ py=Math.max(4,Math.min(96,py));
+
+ player.style.left=px+"%";
+ player.style.top=py+"%";
+
+ /* se siamo vicini alla palla la controlliamo */
+
+ let dx=bx-px;
+ let dy=by-py;
+
+ let distance=Math.sqrt(dx*dx+dy*dy);
+
+ if(distance<5){
+
+   bx=px+joyX*2;
+   by=py+joyY*2;
+
+   ball.style.left=bx+"%";
+   ball.style.top=by+"%";
+ }
+}
+
+
+/* =========================
+   PASSAGGIO
+========================= */
+
+document.getElementById("pass").onclick=function(){
+
+ if(!playing)return;
+
+ let dx=joyX;
+ let dy=joyY;
+
+ if(Math.abs(dx)<0.1 && Math.abs(dy)<0.1){
+   dx=1;
+   dy=0;
+ }
+
+ bx+=dx*10;
+ by+=dy*10;
+
+ bx=Math.max(2,Math.min(98,bx));
+ by=Math.max(3,Math.min(97,by));
+
+ ball.style.left=bx+"%";
+ ball.style.top=by+"%";
+
+ document.getElementById("message").textContent=
+   "⚽ Passaggio!";
+};
+
+
+/* =========================
+   TIRO
+========================= */
+
+document.getElementById("shoot").onclick=function(){
+
+ if(!playing)return;
+
+ let distance=Math.sqrt(
+   Math.pow(bx-px,2)+
+   Math.pow(by-py,2)
+ );
+
+ if(distance>8){
+
+   document.getElementById("message").textContent=
+     "❌ Devi essere vicino alla palla!";
+
+   return;
+ }
+
+ /* tiro verso la porta avversaria */
+
+ bx=98;
+ by=50;
+
+ ball.style.left=bx+"%";
+ ball.style.top=by+"%";
+
+ let chance=Math.random();
+
+ if(chance<0.55){
+
+   homeGoals++;
+
+   document.getElementById("message").textContent=
+     "🥅 GOOOOOL SPORTING FC!";
+
+   updateScore();
+
+   resetBall();
+
+ }else{
+
+   document.getElementById("message").textContent=
+     "🧤 PARATA DEL PORTIERE!";
+
+   resetBall();
+ }
+};
+
+
+/* =========================
+   PALLA DOPO AZIONE
+========================= */
+
+function resetBall(){
+
+ setTimeout(()=>{
+
+   bx=px;
+   by=py;
+
+   ball.style.left=bx+"%";
+   ball.style.top=by+"%";
+
+ },800);
+}
+
+
+/* =========================
+   AVVERSARI
+========================= */
+
+function moveEnemies(dt){
+
+ if(!playing)return;
+
+ for(let i=1;i<=9;i++){
+
+   let enemy=document.getElementById("e"+i);
+
+   let x
+   <!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sporting FC V2</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#071a35;
+ color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ text-align:center;
+ padding:20px;
+ background:#0d2d59;
+ border-bottom:3px solid white
+}
+.logo{font-size:55px}
+h1{margin:5px}
+main{max-width:650px;margin:auto;padding:15px}
+button{
+ width:100%;
+ padding:15px;
+ margin:6px 0;
+ border:0;
+ border-radius:12px;
+ background:white;
+ color:#082653;
+ font-size:17px;
+ font-weight:bold
+}
+button:active{transform:scale(.97)}
+.card{
+ background:#0d2d59;
+ border:1px solid #315d91;
+ border-radius:15px;
+ padding:15px;
+ margin:10px 0
+}
+.hidden{display:none}
+.money{
+ text-align:center;
+ background:#092449;
+ padding:13px;
+ border-radius:12px;
+ margin-bottom:12px;
+ font-size:19px
+}
+.back{background:#315d91;color:white}
+.player{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px
+}
+.player button{
+ width:auto;
+ padding:9px 12px;
+ margin:0
+}
+.badge{
+ display:inline-block;
+ padding:5px 8px;
+ background:#17477e;
+ border-radius:8px;
+ margin:2px
+}
+table{
+ width:100%;
+ border-collapse:collapse
+}
+td,th{
+ padding:9px;
+ border-bottom:1px solid #315d91;
+ text-align:center
+}
+.win{color:#62ff9b}
+.draw{color:#ffe66d}
+.loss{color:#ff7070}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🦁</div>
+<h1>SPORTING FC</h1>
+<p>La tua carriera calcistica</p>
+</header>
+
+<main>
+
+<div class="money">
+💰 Budget: €<span id="budget">10000000</span>
+</div>
+
+<!-- HOME -->
+<section id="home">
+<h2>🏠 Menu</h2>
+<button onclick="show('squadra')">⚽ La mia squadra</button>
+<button onclick="show('mercato')">🛒 Mercato</button>
+<button onclick="show('stadi')">🏟️ Stadi</button>
+<button onclick="show('sponsor')">🤝 Sponsor</button>
+<button onclick="show('competizioni')">🏆 Competizioni</button>
+<button onclick="show('classifica')">📊 Classifica</button>
+<button onclick="resetGame()">🔄 Nuova carriera</button>
+</section>
+
+<!-- SQUADRA -->
+<section id="squadra" class="hidden">
+<h2>⚽ Sporting FC</h2>
+<p>⭐ OVR squadra: <span id="overall">78</span></p>
+
+<div class="card">
+<h3>👕 Titolari</h3>
+<div id="starters"></div>
+</div>
+
+<div class="card">
+<h3>🪑 Panchina</h3>
+<div id="bench"></div>
+</div>
+
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+<!-- MERCATO -->
+<section id="mercato" class="hidden">
+<h2>🛒 Mercato</h2>
+<div id="marketList"></div>
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+<!-- STADI -->
+<section id="stadi" class="hidden">
+<h2>🏟️ Stadi</h2>
+<div id="stadiumList"></div>
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+<!-- SPONSOR -->
+<section id="sponsor" class="hidden">
+<h2>🤝 Sponsor</h2>
+<div id="sponsorList"></div>
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+<!-- COMPETIZIONI -->
+<section id="competizioni" class="hidden">
+<h2>🏆 Competizioni</h2>
+
+<div class="card">
+<h3>🏆 Sporting Cup</h3>
+<p>8 squadre • Eliminazione diretta</p>
+<p id="competitionStatus">Non sei ancora iscritto.</p>
+<button onclick="joinCompetition()">Iscriviti</button>
+<button onclick="playMatch()">⚽ Gioca partita</button>
+</div>
+
+<div class="card">
+<h3>📅 Prossima partita</h3>
+<p id="nextMatch">Nessuna partita programmata.</p>
+</div>
+
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+<!-- CLASSIFICA -->
+<section id="classifica" class="hidden">
+<h2>📊 Classifica Sporting Cup</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Squadra</th>
+<th>PT</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<button class="back" onclick="show('home')">⬅️ Menu</button>
+</section>
+
+</main>
+
+<script>
+
+/* =========================
+   DATI GIOCO
+========================= */
+
+let budget=10000000;
+
+let players=[
+ {name:"Lorenzo Esposito",pos:"POR",ovr:80,starter:true},
+ {name:"Marco Romano",pos:"DC",ovr:78,starter:true},
+ {name:"Andrea Ferri",pos:"DC",ovr:79,starter:true},
+ {name:"Luca Conti",pos:"DC",ovr:77,starter:true},
+ {name:"Davide Russo",pos:"CC",ovr:81,starter:true},
+ {name:"Matteo Gallo",pos:"CC",ovr:79,starter:true},
+ {name:"Nicola Rizzo",pos:"AD",ovr:82,starter:true},
+ {name:"Simone Vitale",pos:"AS",ovr:80,starter:true},
+ {name:"Alessandro Costa",pos:"ATT",ovr:83,starter:true},
+ {name:"Fabio De Luca",pos:"CC",ovr:75,starter:false},
+ {name:"Gabriele Romano",pos:"DC",ovr:74,starter:false},
+ {name:"Tommaso Esposito",pos:"ATT",ovr:76,starter:false}
+];
+
+let market=[
+ {name:"Kevin Silva",pos:"ATT",ovr:86,price:3500000},
+ {name:"Daniel Moretti",pos:"CC",ovr:84,price:3000000},
+ {name:"Ryan Costa",pos:"DC",ovr:82,price:2200000},
+ {name:"Samuel Ferrara",pos:"POR",ovr:83,price:2500000},
+ {name:"Antonio Romano",pos:"AS",ovr:85,price:3200000}
+];
+
+let stadiums=[
+ {name:"Sporting Arena",capacity:15000,price:2000000,owned:false},
+ {name:"Grand Stadium",capacity:35000,price:5000000,owned:false},
+ {name:"Sporting Mega Stadium",capacity:60000,price:9000000,owned:false}
+];
+
+let sponsors=[
+ {name:"MegaSport",bonus:1000000,signed:false},
+ {name:"Football Energy",bonus:750000,signed:false},
+ {name:"Sport Italia",bonus:500000,signed:false}
+];
+
+let teams=[
+ {name:"Sporting FC",points:0},
+ {name:"Red United",points:0},
+ {name:"Blue Stars",points:0},
+ {name:"Green City",points:0},
+ {name:"Golden FC",points:0},
+ {name:"Black Eagles",points:0},
+ {name:"White Lions",points:0},
+ {name:"Napoli City",points:0}
+];
+
+let joined=false;
+let matchNumber=1;
+
+
+/* =========================
+   SALVATAGGIO
+========================= */
+
+function save(){
+ localStorage.setItem("sportingFC",JSON.stringify({
+  budget,players,market,stadiums,sponsors,teams,joined,matchNumber
+ }));
+}
+
+function load(){
+ let data=localStorage.getItem("sportingFC");
+
+ if(data){
+  let x=JSON.parse(data);
+  budget=x.budget;
+  players=x.players;
+  market=x.market;
+  stadiums=x.stadiums;
+  sponsors=x.sponsors;
+  teams=x.teams;
+  joined=x.joined;
+  matchNumber=x.matchNumber;
+ }
+}
+
+
+/* =========================
+   NAVIGAZIONE
+========================= */
+
+function show(id){
+
+ document.querySelectorAll("main > section").forEach(
+  s=>s.classList.add("hidden")
+ );
+
+ document.getElementById(id).classList.remove("hidden");
+
+ update();
+
+ if(id==="squadra") renderTeam();
+ if(id==="mercato") renderMarket();
+ if(id==="stadi") renderStadiums();
+ if(id==="sponsor") renderSponsors();
+ if(id==="classifica") renderTable();
+}
+
+
+/* =========================
+   BUDGET
+========================= */
+
+function update(){
+ document.getElementById("budget").textContent=
+ budget.toLocaleString("it-IT");
+
+ let avg=Math.round(
+  players.reduce((a,p)=>a+p.ovr,0)/players.length
+ );
+
+ document.getElementById("overall").textContent=avg;
+}
+
+
+/* =========================
+   SQUADRA
+========================= */
+
+function renderTeam(){
+
+ let starters=document.getElementById("starters");
+ let bench=document.getElementById("bench");
+
+ starters.innerHTML="";
+ bench.innerHTML="";
+
+ players.forEach((p,i)=>{
+
+  let div=document.createElement("div");
+  div.className="player card";
+
+  div.innerHTML=
+   `<span>⚽ ${p.name}<br>
+   <small>${p.pos} • ⭐ ${p.ovr}</small></span>
+   <button onclick="togglePlayer(${i})">
+   ${p.starter?"Panchina":"Titolare"}
+   </button>`;
+
+  if(p.starter) starters.appendChild(div);
+  else bench.appendChild(div);
+
+ });
+}
+
+function togglePlayer(i){
+
+ let starters=players.filter(p=>p.starter).length;
+
+ if(!players[i].starter && starters>=9){
+  alert("Hai già 9 titolari!");
+  return;
+ }
+
+ players[i].starter=!players[i].starter;
+
+ save();
+ renderTeam();
+}
+
+
+/* =========================
+   MERCATO
+========================= */
+
+function renderMarket(){
+
+ let box=document.getElementById("marketList");
+ box.innerHTML="";
+
+ market.forEach((p,i)=>{
+
+  box.innerHTML+=`
+  <div class="card">
+   <h3>⭐ ${p.name}</h3>
+   <p>${p.pos} • OVR ${p.ovr}</p>
+   <p>💰 €${p.price.toLocaleString("it-IT")}</p>
+   <button onclick="buyPlayer(${i})">Acquista</button>
+  </div>`;
+ });
+}
+
+function buyPlayer(i){
+
+ let p=market[i];
+
+ if(budget<p.price){
+  alert("❌ Budget insufficiente!");
+  return;
+ }
+
+ budget-=p.price;
+
+ players.push({
+  name:p.name,
+  pos:p.pos,
+  ovr:p.ovr,
+  starter:false
+ });
+
+ market.splice(i,1);
+
+ save();
+ update();
+ renderMarket();
+
+ alert("✅ Hai acquistato "+p.name+"!");
+}
+
+
+/* =========================
+   STADI
+========================= */
+
+function renderStadiums(){
+
+ let box=document.getElementById("stadiumList");
+ box.innerHTML="";
+
+ stadiums.forEach((s,i)=>{
+
+  box.innerHTML+=`
+  <div class="card">
+   <h3>🏟️ ${s.name}</h3>
+   <p>Capienza: ${s.capacity.toLocaleString("it-IT")}</p>
+   <p>💰 €${s.price.toLocaleString("it-IT")}</p>
+   <button onclick="buyStadium(${i})">
+   ${s.owned?"✅ Posseduto":"Acquista"}
+   </button>
+  </div>`;
+ });
+}
+
+function buyStadium(i){
+
+ let s=stadiums[i];
+
+ if(s.owned){
+  alert("Hai già questo stadio!");
+  return;
+ }
+
+ if(budget<s.price){
+  alert("❌ Non hai abbastanza soldi!");
+  return;
+ }
+
+ budget-=s.price;
+ s.owned=true;
+
+ save();
+ update();
+ renderStadiums();
+
+ alert("🏟️ Stadio acquistato!");
+}
+
+
+/* =========================
+   SPONSOR
+========================= */
+
+function renderSponsors(){
+
+ let box=document.getElementById("sponsorList");
+ box.innerHTML="";
+
+ sponsors.forEach((s,i)=>{
+
+  box.innerHTML+=`
+  <div class="card">
+   <h3>🤝 ${s.name}</h3>
+   <p>Bonus: €${s.bonus.toLocaleString("it-IT")}</p>
+   <button onclick="signSponsor(${i})">
+   ${s.signed?"✅ Firmato":"Firma contratto"}
+   </button>
+  </div>`;
+ });
+}
+
+function signSponsor(i){
+
+ let s=sponsors[i];
+
+ if(s.signed){
+  alert("Contratto già firmato!");
+  return;
+ }
+
+ s.signed=true;
+ budget+=s.bonus;
+
+ save();
+ update();
+ renderSponsors();
+
+ alert("🤝 Sponsor firmato! +€"+
+ s.bonus.toLocaleString("it-IT"));
+}
+
+
+/* =========================
+   COMPETIZIONE
+========================= */
+
+function joinCompetition(){
+
+ if(joined){
+  alert("Sei già iscritto!");
+  return;
+ }
+
+ joined=true;
+
+ document.getElementById("competitionStatus").textContent=
+ "✅ Sporting FC iscritta alla Sporting Cup!";
+
+ document.getElementById("nextMatch").textContent=
+ "Partita "+matchNumber+": Sporting FC vs Red United";
+
+ save();
+
+ alert("🏆 Iscrizione completata!");
+}
+
+function playMatch(){
+
+ if(!joined){
+  alert("❌ Prima devi iscriverti alla Sporting Cup!");
+  return;
+ }
+
+ let opponent=teams[
+  Math.floor(Math.random()*teams.length)
+ ];
+
+ if(opponent.name==="Sporting FC"){
+  opponent=teams[1];
+ }
+
+ let myPower=players
+  .filter(p=>p.starter)
+  .reduce((a,p)=>a+p.ovr,0);
+
+ let enemyPower=opponent.points+Math.floor(Math.random()*800);
+
+ let result=Math.random();
+
+ let msg="";
+
+ if(result<0.45){
+
+  teams[0].points+=3;
+  msg="🏆 VITTORIA! +3 punti";
+
+ }else if(result<0.75){
+
+  teams[0].points+=1;
+  msg="🤝 PAREGGIO! +1 punto";
+
+ }else{
+
+  msg="❌ SCONFITTA! 0 punti";
+ }
+
+ matchNumber++;
+
+ let next=teams[
+  Math.floor(Math.random()*teams.length)
+ ];
+
+ if(next.name==="Sporting FC") next=teams[1];
+
+ document.getElementById("nextMatch").textContent=
+ "Prossima: Sporting FC vs "+next.name;
+
+ save();
+ renderTable();
+
+ alert(msg);
+}
+
+
+/* =========================
+   CLASSIFICA
+========================= */
+
+function renderTable(){
+
+ let body=document.getElementById("tableBody");
+
+ let sorted=[...teams].sort(
+  (a,b)=>b.points-a.points
+ );
+
+ body.innerHTML="";
+
+ sorted.forEach((t,i)=>{
+
+  body.innerHTML+=`
+  <tr>
+   <td>${i+1}</td>
+   <td>${t.name}</td>
+   <td>${t.points}</td>
+  </tr>`;
+ });
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetGame(){
+
+ if(confirm("Vuoi cancellare tutta la carriera?")){
+
+  localStorage.removeItem("sportingFC");
+  location.reload();
+
+ }
+}
+
+
+/* =========================
+   AVVIO
+========================= */
+
+load();
+update();
+
+</script>
+
+</body>
+</html>
